@@ -1,0 +1,57 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+
+@function vw($px, $base: 1440) {
+    @return ($px / $base) * 100vw;
+}
+
+:root {
+    font-family: "Inter", sans-serif;
+    scroll-behavior: smooth;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+.fakeContent {
+  height: 100vh;
+
+}
+
+#animateContainer {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+
+  .voletImage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    // clip-path: inset(100% 0 0 0);
+  }
+}
+
+#informationsContainer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: beige;
+  padding: 24px;
+
+  .miniature {
+    width: 300px;
+    height: auto;
+    object-fit: cover;
+    aspect-ratio: 4/3;
+  }
+}
+
+#titleContainer, #tinyImages, #descriptionsContainer {
+  position: relative;
+}
