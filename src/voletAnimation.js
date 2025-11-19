@@ -15,8 +15,6 @@ export default class VoletAnimation {
         this.firstMiniature = this.miniatures[0];
         this.counterNumbers = gsap.utils.toArray('.number');
 
-
-
         this.scrollDuration = this.images.length;
         console.log(this.scrollDuration);
 
@@ -34,90 +32,17 @@ export default class VoletAnimation {
     _setupFirstSlide() {
         gsap.set(this.images, { clipPath: "inset(100% 0 0 0)" });
         gsap.set(this.firstImage, { clipPath: "none" });
+        gsap.set(this.titles.slice(1), { opacity: 0 });
+        gsap.set(this.descriptions.slice(1), { opacity: 0 });
+        gsap.set(this.miniatures.slice(1), { clipPath: "inset(100% 0 0 0)" });
     }
 
     _initScrollAnimation() {
-        // this._globalPin();
+        this._globalTimeline();
         this._shutterAnimation();
     }
 
-    // _globalPin() {
-    //     const trigger = ScrollTrigger.create({
-    //         trigger: this.globalContainer,
-    //         start: "top top",
-    //         end: "+=" + window.innerHeight*this.scrollDuration + "px",
-    //         pin: true,
-    //         pinSpacing: true,
-    //         markers: true,
-    //     });
-    // }
-
-
-    // _initglobalTimeline() {
-    //     const globalTimeline = gsap.timeline({
-    //         scrollTrigger: {
-    //             trigger: this.globalContainer,
-    //             start: "top top",
-    //             end: "+=" + window.innerHeight*this.scrollDuration + "px",
-    //             scrub: 1,
-    //             pin: true,
-    //             markers: true,
-    //             pinSpacing: "100vh",
-    //             snap: 1 / (this.scrollDuration - 1),
-    //         }
-            
-    //     })
-    // }
-
-
-
-
-
-
-
-
-    // _initPhaseAnimation(){
-    //     const trigger = ScrollTrigger.create({
-    //         trigger: this.globalContainer,
-    //         start: "top top",
-    //         end: `+=100vh`,
-    //         onUpdate: (self) => this._phaseUpdateAnimation(self)
-    //     });
-    // }
-
-    // _phaseUpdateAnimation(self){
-    //     const progress = self.progress;
-
-    //     //Rendre ça dynamique
-        
-    //     if(progress >= 0.25 && this.currentPhase === 0){
-    //         this.transitionToPhase1();
-    //     }
-    //     if(progress >= 0.5 && this.currentPhase === 1){
-    //         this.transitionToPhase2();
-    //     }
-    //     if(progress >= 0.75 && this.currentPhase === 2){
-    //         this.transitionToPhase3();
-    //     }
-    //     if(progress >= 1 && this.currentPhase === 3){
-    //         this.transitionToPhase4();
-    //     }
-
-    // }
-
-    // transitionToPhase1() {
-    //     gsap.to(this.images[1], {
-    //         clipPath: "inset(0% 0 0 0)",
-    //         duration: 1,
-    //         ease: "none",
-    //     })
-    // }
-
-
-
-    _shutterAnimation() {
-        const imagesWithoutFirst = this.images.slice(1);
-
+    _globalTimeline() {
         const globalTimeline = gsap.timeline({
             scrollTrigger: {
                 trigger: this.globalContainer,
@@ -129,11 +54,45 @@ export default class VoletAnimation {
                 snap: 1 / (this.scrollDuration - 1),
             }
         });
+        this.globalTimeline = globalTimeline;
+    }
+
+    _shutterAnimation() {
+        const imagesWithoutFirst = this.images.slice(1);
 
         imagesWithoutFirst.forEach((currentImage, index) => {
-            globalTimeline.to(currentImage, {
+            const startSlide = this.globalTimeline.duration();
+            const triggerMoment = startSlide + 0.25;
+
+            this.globalTimeline.to(currentImage, {
                 clipPath: "inset(0% 0 0 0)",
+                duration: 1,
+                ease: "none",
             });
+
+            const prevTitle = this.titles[index];
+            const currTitle = this.titles[index + 1];
+
+            const prevDesc = this.descriptions[index];
+            const currDesc = this.descriptions[index + 1];
+
+            const currMiniature = this.miniatures[index + 1];
+
+            this.globalTimeline.to([prevTitle, prevDesc], {
+                opacity: 0,
+                duration: 0.5,
+            }, triggerMoment);
+
+            this.globalTimeline.to([currTitle, currDesc], {
+                opacity: 1,
+                duration: 0.5,
+            }, triggerMoment);
+
+            this.globalTimeline.to(currMiniature, {
+                clipPath: "inset(0% 0 0 0)",
+                duration: 0.5,
+                ease: "none",
+            }, triggerMoment);
         });
     }
 }
